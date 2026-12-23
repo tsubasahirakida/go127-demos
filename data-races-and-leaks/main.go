@@ -78,15 +78,17 @@ func printChannel() {
 	fmt.Println(countByChannel())
 }
 
+func send(ch chan<- time.Duration, d time.Duration) {
+	time.Sleep(d)
+	ch <- d
+}
+
 // first は、最初に届いた結果を返します。
 // バッファがあるので、残りの goroutine も送って終了できます。
 func first(delays ...time.Duration) time.Duration {
 	ch := make(chan time.Duration, len(delays))
 	for _, d := range delays {
-		go func() {
-			time.Sleep(d)
-			ch <- d
-		}()
+		go send(ch, d)
 	}
 	return <-ch
 }
